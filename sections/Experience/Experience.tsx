@@ -4,7 +4,7 @@ import React from "react";
 
 const experienceArray = [
 	{
-		year: "Jan 2026 - Present",
+		year: "Jan 2026 - May 2026",
 		role: "Full Stack Engineer",
 		company: "Eshkon - Remote",
 	},
