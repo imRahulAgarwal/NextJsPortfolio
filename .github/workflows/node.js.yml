@@ -3,19 +3,16 @@ name: NextJsPortfolio
 on:
     push:
         branches: ["main"]
-        paths:
-            - "**.js"
-            - "**.ts"
-            - "**.tsx"
-            - "package.json"
-            - "tsconfig.json"
-            - "next.config.*"
-            - "tailwind.config.*"
     workflow_dispatch:
+
+concurrency:
+    group: nextjsportfolio-deploy
+    cancel-in-progress: false
 
 jobs:
     deploy:
         runs-on: self-hosted
+        timeout-minutes: 15
         steps:
             - name: Store current package-lock.json hash
               id: current-package-lock-hash
@@ -45,7 +42,8 @@ jobs:
               run: npm ci
 
             - name: Build the code
-              run: npm run build
+              timeout-minutes: 10
+              run: timeout --kill-after=30s 9m nice -n 19 npm run build # Run the build with low CPU priority, limit it to 9 minutes, and force-kill it if it doesn't terminate within 30 seconds after the timeout.
 
             - name: Start or Reload PM2 Process
               run: |
