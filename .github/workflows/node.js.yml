@@ -43,7 +43,7 @@ jobs:
 
             - name: Build the code
               timeout-minutes: 10
-              run: timeout --kill-after=30s 9m nice -n 19 npm run build # Run the build with low CPU priority, limit it to 9 minutes, and force-kill it if it doesn't terminate within 30 seconds after the timeout.
+              run: npm run build
 
             - name: Start or Reload PM2 Process
               run: |
