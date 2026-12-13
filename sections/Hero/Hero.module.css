@@ -8,7 +8,7 @@
 }
 
 .downloadResumeButton {
-	@apply w-fit flex items-center gap-1.5 no-underline text-15 hover:bg-primary hover:text-white text-primary rounded-[50px] py-[17px] px-[35px] border border-primary transition duration-300;
+	@apply w-fit flex items-center gap-1.5 no-underline text-15 hover:bg-primary hover:text-white text-primary rounded-[50px] py-[17px] px-5 sm:px-[35px] whitespace-nowrap border border-primary transition duration-300;
 	letter-spacing: 1px;
 }
 
@@ -21,5 +21,5 @@
 }
 
 .heroImage {
-	/* @apply rounded-[38px] relative border-2 border-secondary transition-all duration-300 rotate-[4.29deg] hover:border-primary hover:rotate-0; */
+	@apply w-full h-auto max-w-xs md:max-w-none mx-auto relative;
 }

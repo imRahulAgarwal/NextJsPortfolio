@@ -2,59 +2,58 @@ import React from "react";
 import styles from "./Skills.module.css";
 import FadeInOnView from "@/components/FadeInOnView/FadeInOnView";
 
-interface SkillItem {
+interface SkillGroup {
 	title: string;
-	icon: string;
+	skills: string[];
 }
 
-const skillsArray: SkillItem[] = [
-	{ title: "JavaScript (ES6+)", icon: "javascript.svg" },
-	{ title: "TypeScript", icon: "typescript.svg" },
-	{ title: "Node JS", icon: "node_js.svg" },
-	{ title: "React JS", icon: "react.svg" },
-	{ title: "Express JS", icon: "express.svg" },
-	{ title: "Mongo DB", icon: "mongo_db.svg" },
-	{ title: "Next.js", icon: "next_js.svg" },
-	{ title: "Tailwind CSS", icon: "tailwind_css.svg" },
-	{ title: "Bootstrap", icon: "bootstrap.svg" },
-	{ title: "AWS S3", icon: "aws_s3.svg" },
-	{ title: "AWS EC2", icon: "aws_ec2.svg" },
-	{ title: "Git", icon: "git.svg" },
-	{ title: "GitHub", icon: "github.svg" },
-	{ title: "DevOps (GitHub Actions)", icon: "github_actions.svg" },
-	{ title: "WordPress", icon: "wordpress.svg" },
-	{ title: "n8n", icon: "n8n.svg" },
+// Exactly the resume's seven groups (plan/01-resume.md), each item once.
+const skillGroups: SkillGroup[] = [
+	{
+		title: "Backend",
+		skills: ["Node.js", "Express.js", "REST API"],
+	},
+	{
+		title: "Frontend",
+		skills: ["JavaScript", "TypeScript", "React", "Next.js", "HTML", "CSS", "Tailwind CSS", "Bootstrap", "ShadCN", "Nunjucks"],
+	},
+	{
+		title: "Database",
+		skills: ["MongoDB"],
+	},
+	{
+		title: "Cloud & DevOps",
+		skills: [
+			"AWS (EC2, S3)",
+			"MEGA S4 (S3-compatible storage)",
+			"Linux (Ubuntu)",
+			"Nginx",
+			"PM2",
+			"GitHub Actions (CI/CD)",
+			"Vercel",
+		],
+	},
+	{
+		title: "AI",
+		skills: ["OpenAI API", "Anthropic Claude API", "Vercel AI SDK", "Claude Code", "Codex", "Antigravity"],
+	},
+	{
+		title: "Integrations",
+		skills: [
+			"Razorpay",
+			"Cashfree",
+			"Google APIs (Sheets, Apps Script, Analytics 4, Calendar, YouTube)",
+			"GitHub API",
+			"Contentful",
+		],
+	},
+	{
+		title: "Tools",
+		skills: ["Git", "GitHub", "Postman"],
+	},
 ];
 
-// Split skills into two rows
-const firstRowSkills = skillsArray.slice(0, 8);
-const secondRowSkills = skillsArray.slice(8);
-
 const Skills = () => {
-	const renderSkillsRow = (skills: SkillItem[], direction = "left") => {
-		// Duplicate skills for seamless loop
-		const duplicatedSkills = [...skills, ...skills, ...skills];
-
-		return (
-			<div className={`${styles.skillsRow} ${styles[`slide${direction === "left" ? "Left" : "Right"}`]}`}>
-				{duplicatedSkills.map((skill, index) => (
-					<div key={`${skill.title}-${index}`} className={styles.skillItem}>
-						<div className={styles.skillItemInner}>
-							<div className={styles.skillItemIconBox}>
-								<img
-									src={`/Skills/${skill.icon}`}
-									alt={skill.title}
-									className={styles.skillItemIconBoxImage}
-								/>
-							</div>
-						</div>
-						<p className={styles.skillItemP}>{skill.title}</p>
-					</div>
-				))}
-			</div>
-		);
-	};
-
 	return (
 		<section className={styles.skillsSection} id="skills">
 			<div className="custom-container">
@@ -62,24 +61,32 @@ const Skills = () => {
 					<div className="w-full">
 						<div className="section-header">
 							<FadeInOnView>
-								<h2 className="section-header-title">My Skills</h2>
+								<h2 className="section-header-title">Skills</h2>
 							</FadeInOnView>
 							<FadeInOnView>
 								<p className="mt-[15px] mb-0">
-									We put your ideas and thus your wishes in the form of a unique web project that
-									inspires you and your customers.
+									The technologies I use to build, deploy and run production web platforms.
 								</p>
 							</FadeInOnView>
 						</div>
 					</div>
 				</div>
 
-				<div className={styles.skillsSlider}>
-					{/* First row - slides left to right */}
-					<div className={styles.skillsRowContainer}>{renderSkillsRow(firstRowSkills, "left")}</div>
-
-					{/* Second row - slides right to left */}
-					<div className={styles.skillsRowContainer}>{renderSkillsRow(secondRowSkills, "right")}</div>
+				<div className={styles.skillGroups}>
+					{skillGroups.map((group) => (
+						<FadeInOnView key={group.title}>
+							<div className={styles.skillGroup}>
+								<h3 className={styles.skillGroupTitle}>{group.title}</h3>
+								<ul className={styles.skillList}>
+									{group.skills.map((skill) => (
+										<li key={skill} className={styles.skillChip}>
+											{skill}
+										</li>
+									))}
+								</ul>
+							</div>
+						</FadeInOnView>
+					))}
 				</div>
 			</div>
 		</section>

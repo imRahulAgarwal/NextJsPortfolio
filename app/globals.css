@@ -9,7 +9,7 @@
 	--color-accent-1: #0f0715;
 	--color-accent-2: #140c1c;
 
-	--color-grey-1: #747779;
+	--color-grey-1: #b9b9c6; /* secondary text; was #747779, too faint on the dark background */
 	--color-grey-2: #22272c;
 	--color-grey-3: #636363;
 
@@ -63,7 +63,7 @@
 	--black: #000000;
 	--black-1: #050709;
 
-	--grey-1: #747779;
+	--grey-1: #b9b9c6;
 	--grey-2: #22272c;
 	--grey-3: #636363;
 
@@ -123,43 +123,75 @@ body {
 }
 
 .projectStatusBadge {
-	@apply px-2 py-1 text-xs font-medium rounded transition-colors duration-300;
+	@apply px-1.5 sm:px-2 py-1 text-[12px] sm:text-xs whitespace-nowrap font-medium rounded transition-colors duration-300;
 }
 
-.status-liveMaintaining {
-	@apply bg-green-500/20 text-green-400 border border-green-400/30;
-}
-
-.status-liveDelivered {
-	@apply bg-green-500/20 text-green-400 border border-green-400/30;
-}
-
-.status-liveInDevelopment {
+.status-liveActiveDevelopment {
 	@apply bg-blue-600/20 text-blue-400 border border-blue-400/30;
 }
 
-.status-deliveredClosed {
-	@apply bg-gray-600/20 text-gray-300 border border-gray-400/30;
-}
-
-.status-liveOnly {
+.status-liveOngoingSupport {
 	@apply bg-green-500/20 text-green-400 border border-green-400/30;
 }
 
-.status-maintainingOnly {
+.status-deployedPreLaunch {
 	@apply bg-yellow-600/20 text-yellow-400 border border-yellow-400/30;
 }
 
-.status-privateConfidential {
-	@apply bg-red-500/20 text-red-400 border border-red-400/30;
+/*
+ * Motion, CSS only (no JS, nothing hidden in the HTML).
+ * .reveal: below-the-fold blocks fade up as they scroll into view, using scroll-driven animations.
+ *   Browsers without support (and anyone who prefers reduced motion) simply see the content.
+ *   Text is never hidden in the markup, so crawlers and AI bots read everything.
+ * .rise: above-the-fold entrance, transform only, so it never delays Largest Contentful Paint.
+ */
+@keyframes reveal {
+	from {
+		opacity: 0;
+		transform: translateY(24px);
+	}
 }
 
-/* Optional catch-all for any other statuses */
-.status-inDevelopment {
-	@apply bg-purple-600/20 text-purple-300 border border-purple-400/30;
+@keyframes rise {
+	from {
+		transform: translateY(16px);
+	}
 }
 
-.projectDescriptionUl {
-	list-style: disc;
-	padding-left: 1rem;
+@media (prefers-reduced-motion: no-preference) {
+	.rise {
+		animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	}
+
+	@supports (animation-timeline: view()) {
+		.reveal {
+			animation: reveal linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 35%;
+		}
+	}
+}
+
+/* Phones (below the sm breakpoint): every font size is 2px larger, for readability on small screens.
+   Tailwind's text-* utilities read these variables, so overriding them here moves every size at once;
+   sm: and larger variants are untouched. Pixel sizes written as text-[..px] are set to the +2px value
+   directly in their own files. */
+@media (max-width: 575.98px) {
+	:root {
+		--text-xs: calc(0.75rem + 2px);
+		--text-sm: calc(0.875rem + 2px);
+		--text-base: calc(1rem + 2px);
+		--text-lg: calc(1.125rem + 2px);
+		--text-xl: calc(1.25rem + 2px);
+		--text-2xl: calc(1.5rem + 2px);
+		--text-3xl: calc(1.875rem + 2px);
+		--text-4xl: calc(2.25rem + 2px);
+		--text-5xl: calc(3rem + 2px);
+		--text-6xl: calc(3.75rem + 2px);
+		--text-15: 17px;
+	}
+
+	body {
+		font-size: calc(1rem + 2px);
+	}
 }

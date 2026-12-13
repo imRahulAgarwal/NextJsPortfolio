@@ -17,9 +17,9 @@ const Footer = () => {
 						<div className={styles.copyText}>
 							<p className={styles.copyTextP}>
 								© {new Date().getFullYear()} All rights reserved by{" "}
-								<a className={styles.copyTextPLink} href="/" target="_blank">
+								<Link className={styles.copyTextPLink} href="/">
 									Rahul Agarwal
-								</a>
+								</Link>
 							</p>
 						</div>
 					</div>

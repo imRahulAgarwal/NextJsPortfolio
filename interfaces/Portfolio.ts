@@ -1,19 +1,22 @@
 import { TProjectStatus } from "@/types/ProjectStatus";
 
 interface IPortfolioItem {
-	id: number;
+	/** Reserved for the future case-study page (/projects/{slug}). Never change it once published. */
+	slug: string;
 	projectName: string;
-	companyName: string;
-	mainDescription: string;
-	fullDescription: string;
-	mainTechStack: string[];
-	fullTechStack: string[];
+	client: string;
+	/** The resume bullets for this project, word for word (plan/01-resume.md). **text** marks a bold keyword. */
+	points: string[];
+	techStack: string[];
 	role: string;
-	responsibilities: string[];
-	achievements: string[];
 	projectStatus: TProjectStatus;
-	projectLink: string | null;
-	projectStatusReason?: string; // Useful when project status is not live
+}
+
+export interface IEarlierProject {
+	name: string;
+	/** **text** marks a bold keyword. */
+	points: string[];
+	techStack?: string[];
 }
 
 export default IPortfolioItem;

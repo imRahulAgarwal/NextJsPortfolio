@@ -1,7 +1,7 @@
 @reference "../../app/globals.css";
 
 .footer {
-	@apply bg-accent-1 pt-[50px] px-0 pb-5;
+	@apply bg-accent-1 pt-[50px] px-0 pb-24 sm:pb-5;
 }
 
 .footerLogoBox {
@@ -50,7 +50,7 @@
 }
 
 .copyTextP {
-	@apply mb-0 text-grey-3 font-light;
+	@apply mb-0 text-grey-1 font-light;
 }
 
 .copyTextPLink {

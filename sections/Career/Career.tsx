@@ -4,9 +4,9 @@ import Education from "../Education/Education";
 
 const Career = () => {
 	return (
-		<div className="py-[120px] bg-black-1">
+		<section id="experience" className="py-16 md:py-[120px] bg-black-1">
 			<div className="custom-container">
-				<div className="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-10">
+				<div className="flex flex-col gap-y-14 md:gap-y-20 sm:mx-3">
 					<div className="w-full">
 						<Experience />
 					</div>
@@ -15,7 +15,7 @@ const Career = () => {
 					</div>
 				</div>
 			</div>
-		</div>
+		</section>
 	);
 };
 

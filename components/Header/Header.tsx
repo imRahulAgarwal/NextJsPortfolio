@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import styles from "./styles.module.css";
 import Link from "next/link";
 import NavLink from "../NavLink/NavLink";
-import Button from "../Button/Button";
+import buttonStyles from "../Button/Button.module.css";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
 
@@ -14,11 +14,10 @@ interface CustomNavLink {
 }
 
 const navLinks: CustomNavLink[] = [
-	{ label: "Home", href: "#home" },
-	{ label: "Services", href: "#services" },
-	{ label: "Portfolio", href: "#portfolio" },
-	{ label: "Skills", href: "#skills" },
-	{ label: "Contact", href: "#contact" },
+	{ label: "Home", href: "/" },
+	{ label: "Projects", href: "/#projects" },
+	{ label: "Experience", href: "/#experience" },
+	{ label: "Skills", href: "/#skills" },
 ];
 
 const Header = () => {
@@ -65,7 +64,7 @@ const Header = () => {
 								className="object-cover"
 							/>
 						</Link>
-						<Link href="mailto:imagarwal05@gmail.com" className={styles.mailToLinkHeader}>
+						<Link href="/" className={styles.mailToLinkHeader}>
 							Rahul Agarwal
 						</Link>
 					</div>
@@ -77,15 +76,15 @@ const Header = () => {
 							))}
 						</ul>
 
-						<Link href={"#contact"}>
-							<Button title="Connect with Me!" />
-						</Link>
+						<Link href="/#contact" className={buttonStyles.button}>
+								Connect with Me!
+							</Link>
 					</div>
 
 					<div className="lg:hidden flex items-center gap-5">
 						<div className="hidden sm:block">
-							<Link href={"#contact"}>
-								<Button title="Connect with Me!" />
+							<Link href="/#contact" className={buttonStyles.button}>
+								Connect with Me!
 							</Link>
 						</div>
 
@@ -122,9 +121,9 @@ const Header = () => {
 									))}
 								</ul>
 
-								<Link href={"#contact"} onClick={closeMobileMenu}>
-									<Button title="Connect with Me!" />
-								</Link>
+								<Link href="/#contact" className={buttonStyles.button} onClick={closeMobileMenu}>
+								Connect with Me!
+							</Link>
 
 								<Link
 									href="mailto:imagarwal05@gmail.com"

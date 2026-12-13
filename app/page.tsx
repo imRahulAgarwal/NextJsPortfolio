@@ -1,23 +1,42 @@
-import Footer from "@/components/Footer/Footer";
-import Header from "@/components/Header/Header";
+import type { Metadata } from "next";
 import Hero from "@/sections/Hero/Hero";
-import Services from "@/sections/Services/Services";
 import Portfolio from "@/sections/Portfolio/Portfolio";
 import Career from "@/sections/Career/Career";
 import Skills from "@/sections/Skills/Skills";
 import Contact from "@/sections/Contact/Contact";
+import StructuredData from "@/components/StructuredData/StructuredData";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/site";
+
+export const metadata: Metadata = {
+	title: { absolute: SITE_TITLE },
+	alternates: { canonical: "/" },
+	openGraph: {
+		title: SITE_TITLE,
+		description: SITE_DESCRIPTION,
+		url: "/",
+		siteName: SITE_NAME,
+		locale: "en_US",
+		type: "profile",
+		firstName: "Rahul",
+		lastName: "Agarwal",
+	},
+	twitter: {
+		card: "summary_large_image",
+		title: SITE_TITLE,
+		description: SITE_DESCRIPTION,
+		creator: "@imRahul_agarwal",
+	},
+};
 
 export default function Home() {
 	return (
 		<>
-			<Header />
+			<StructuredData />
 			<Hero />
-			<Services />
 			<Portfolio />
 			<Career />
 			<Skills />
 			<Contact />
-			<Footer />
 		</>
 	);
 }

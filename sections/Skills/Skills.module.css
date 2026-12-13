@@ -1,137 +1,25 @@
 @reference "../../app/globals.css";
 
 .skillsSection {
-	@apply md:py-[120px] py-[80px] bg-accent-1;
+	@apply md:py-[120px] py-16 bg-accent-1;
 }
 
-/* Skills Slider Styles */
-.skillsSlider {
-	@apply overflow-hidden space-y-8;
+.skillGroups {
+	@apply grid grid-cols-1 md:grid-cols-2 gap-6 mx-3;
 }
 
-.skillsRowContainer {
-	@apply w-full overflow-hidden py-4;
+.skillGroup {
+	@apply h-full p-6 bg-accent-2 rounded-2xl border border-transparent transition-colors duration-300 hover:border-primary;
 }
 
-.skillsRow {
-	@apply flex gap-8 w-max;
+.skillGroupTitle {
+	@apply text-xl font-bold text-primary mb-4;
 }
 
-.skillItem {
-	@apply w-40 flex flex-col justify-center items-center flex-shrink-0;
+.skillList {
+	@apply flex flex-wrap gap-2;
 }
 
-.skillItemInner {
-	@apply rounded-3xl h-40 w-40 flex items-center justify-center bg-accent-2 border border-transparent mb-[15px] transition-all duration-300;
-}
-
-.skillItemIconBox {
-	@apply max-w-20 max-h-20 h-full w-full flex items-center justify-center;
-}
-
-.skillItemIconBoxImage {
-	@apply transition-all duration-300;
-}
-
-.skillItemP {
-	@apply text-white mb-0 text-center transition-colors duration-300;
-}
-
-/* Desktop hover effects */
-@media (min-width: 769px) {
-	.skillItemIconBox {
-		@apply opacity-50;
-	}
-
-	.skillItemIconBoxImage {
-		@apply grayscale-[90%];
-		-webkit-filter: grayscale(90%);
-	}
-
-	.skillItem:hover .skillItemInner {
-		@apply bg-secondary border-primary scale-110;
-		transform: scale(1.02);
-	}
-
-	.skillItem:hover .skillItemIconBox {
-		@apply opacity-100;
-	}
-
-	.skillItem:hover .skillItemP {
-		@apply text-primary;
-	}
-
-	.skillItem:hover .skillItemIconBoxImage {
-		@apply grayscale-0;
-		-webkit-filter: grayscale(0);
-	}
-
-	/* Pause animation on hover */
-	.skillsRow:hover {
-		animation-play-state: paused !important;
-	}
-}
-
-/* Mobile styles (768px and below) - colorful by default */
-@media (max-width: 768px) {
-	.skillsSlider {
-		@apply space-y-6;
-	}
-
-	.skillItem {
-		@apply w-32;
-	}
-
-	.skillItemInner {
-		@apply h-32 w-32 bg-secondary border-primary;
-	}
-
-	.skillItemIconBox {
-		@apply opacity-100 max-w-16 max-h-16;
-	}
-
-	.skillItemIconBoxImage {
-		@apply grayscale-0;
-		-webkit-filter: grayscale(0);
-	}
-
-	.skillsRow {
-		@apply gap-6;
-	}
-
-	.skillItemP {
-		@apply text-sm leading-tight max-w-full break-words text-center px-1;
-		min-height: 2.5rem;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
-}
-
-/* Animation keyframes */
-@keyframes slideLeft {
-	0% {
-		transform: translateX(0);
-	}
-	100% {
-		transform: translateX(-33.333333%);
-	}
-}
-
-@keyframes slideRight {
-	0% {
-		transform: translateX(-33.333333%);
-	}
-	100% {
-		transform: translateX(0);
-	}
-}
-
-/* Apply animations */
-.slideLeft {
-	animation: slideLeft 25s linear infinite;
-}
-
-.slideRight {
-	animation: slideRight 25s linear infinite;
+.skillChip {
+	@apply px-3 py-1.5 rounded-[10px] bg-secondary text-white text-sm;
 }

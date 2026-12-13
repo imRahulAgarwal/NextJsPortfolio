@@ -1,8 +1,52 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { checkBotId } from "botid/server";
+import { ContactSchema, HONEYPOT_FIELD } from "@/lib/contact";
+
+// Visitor text goes into an HTML email, so it is escaped first: it can only ever show as plain text.
+const escapeHtml = (value: string) =>
+	value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+// Keeps the subject line to one line of plain text.
+const oneLine = (value: string) => value.replace(/[\r\n]+/g, " ").trim();
 
 export async function POST(req: NextRequest) {
-	const { firstName, lastName, email, phone, message } = await req.json();
+	// 1. Vercel BotID: the request must carry the proof that instrumentation-client.ts adds in a real
+	//    browser. Scripts and loops calling this route directly fail here. (Always passes in `next dev`.)
+	//    If BotID itself can't run (e.g. OIDC is off in the Vercel project), refuse rather than let
+	//    unchecked requests through; the visitor is shown the "please email me" message.
+	try {
+		const verification = await checkBotId();
+		if (verification.isBot) {
+			return NextResponse.json({ success: false, error: "Access denied" }, { status: 403 });
+		}
+	} catch (error) {
+		console.error("Contact form: BotID check failed", error);
+		return NextResponse.json({ success: false, error: "Could not verify the request" }, { status: 503 });
+	}
+
+	let body: unknown;
+	try {
+		body = await req.json();
+	} catch {
+		return NextResponse.json({ success: false, error: "Invalid request" }, { status: 400 });
+	}
+
+	// 2. Honeypot: a person never sees this field, so it is only filled in by bots. Answer "success" so
+	//    the bot doesn't learn it was caught, but send nothing.
+	const honeypot = (body as Record<string, unknown> | null)?.[HONEYPOT_FIELD];
+	if (typeof honeypot === "string" && honeypot.trim() !== "") {
+		return NextResponse.json({ success: true });
+	}
+
+	// 3. Normal checks on the real fields.
+	const parsed = ContactSchema.safeParse(body);
+	if (!parsed.success) {
+		return NextResponse.json({ success: false, error: "Invalid form data" }, { status: 400 });
+	}
+
+	const { firstName, lastName, email, phone, message } = parsed.data;
+	const name = oneLine(`${firstName} ${lastName ?? ""}`);
 
 	const transporter = nodemailer.createTransport({
 		host: process.env.SMTP_HOST,
@@ -13,282 +57,56 @@ export async function POST(req: NextRequest) {
 		},
 	});
 
-	const text = `
-    Hi ${firstName},
-    
-    Thanks for contacting me! I’ll connect with you shortly.
-    
-    —
-    Submission details:
-    Name: ${firstName} ${lastName}
-    Email: ${email}
-    Phone: ${phone}
-    
-    Message:
-    ${message}
-    
-    Thanks,
-    Rahul Agarwal
-    `;
+	const text = [
+		"New message from the portfolio contact form (rahulcoder.in).",
+		"",
+		`Name: ${name}`,
+		`Email: ${email}`,
+		`Phone: ${phone || "-"}`,
+		"",
+		"Message:",
+		message,
+		"",
+		"Press Reply to answer: it goes to the sender's email address.",
+	].join("\n");
 
-	const html = `
-    <!DOCTYPE html>
+	const row = (label: string, value: string) =>
+		`<tr><td style="padding:6px 12px 6px 0;color:#8750f7;font-weight:bold;vertical-align:top;white-space:nowrap">${label}</td><td style="padding:6px 0;color:#111111">${value}</td></tr>`;
+
+	const html = `<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Contact Submission</title>
-    <!--[if mso]>
-    <noscript>
-      <xml>
-        <o:OfficeDocumentSettings>
-          <o:AllowPNG/>
-          <o:PixelsPerInch>96</o:PixelsPerInch>
-        </o:OfficeDocumentSettings>
-      </xml>
-    </noscript>
-    <![endif]-->
-    <style type="text/css">
-      /* Reset styles */
-      body, table, td, p, a, li, blockquote {
-        -webkit-text-size-adjust: 100%;
-        -ms-text-size-adjust: 100%;
-      }
-      
-      table, td {
-        mso-table-lspace: 0pt;
-        mso-table-rspace: 0pt;
-      }
-      
-      img {
-        -ms-interpolation-mode: bicubic;
-        border: 0;
-        height: auto;
-        line-height: 100%;
-        outline: none;
-        text-decoration: none;
-      }
-      
-      /* Basic styles */
-      body {
-        margin: 0 !important;
-        padding: 0 !important;
-        background-color: #050709 !important;
-        font-family: Arial, sans-serif !important;
-        font-size: 16px;
-        line-height: 1.6;
-        color: #747779;
-      }
-      
-      .email-container {
-        max-width: 600px;
-        margin: 0 auto;
-        background-color: #0f0715;
-      }
-      
-      .header-bg {
-        background-color: #8750f7;
-      }
-      
-      .body-bg {
-        background-color: #140c1c;
-      }
-      
-      .footer-bg {
-        background-color: #050709;
-      }
-      
-      .details-card {
-        background-color: #22272c;
-        border-left: 4px solid #8750f7;
-      }
-      
-      .message-box {
-        background-color: #0f0715;
-        border: 1px solid #2a1454;
-      }
-      
-      .button-bg {
-        background-color: #8750f7;
-      }
-      
-      .purple-text {
-        color: #8750f7 !important;
-      }
-      
-      .white-text {
-        color: #ffffff !important;
-      }
-      
-      .grey-text {
-        color: #747779 !important;
-      }
-      
-      .light-grey-text {
-        color: #636363 !important;
-      }
-      
-      /* Mobile responsive - using media queries with fallbacks */
-      @media only screen and (max-width: 600px) {
-        .email-container {
-          width: 100% !important;
-          max-width: 100% !important;
-        }
-        
-        .mobile-padding {
-          padding: 20px !important;
-        }
-        
-        .mobile-font {
-          font-size: 14px !important;
-        }
-        
-        .mobile-button {
-          padding: 12px 20px !important;
-          font-size: 14px !important;
-        }
-      }
-    </style>
-  </head>
-  <body style="margin: 0; padding: 0; background-color: #050709; font-family: Arial, sans-serif;">
-    
-    <!-- Wrapper table for full width background -->
-    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #050709;">
-      <tr>
-        <td align="center" style="padding: 20px 0;">
-          
-          <!-- Main email container -->
-          <table class="email-container" role="presentation" cellspacing="0" cellpadding="0" border="0" width="600" style="max-width: 600px; background-color: #0f0715;">
-            
-            <!-- Header Section -->
-            <tr>
-              <td class="header-bg" style="background-color: #8750f7; padding: 40px 30px; text-align: center;">
-                <h1 style="margin: 0; font-size: 28px; font-weight: bold; color: #ffffff; font-family: Arial, sans-serif;">
-                  Thank You for Reaching Out!
-                </h1>
-                <p style="margin: 15px 0 0 0; font-size: 16px; color: #ffffff; opacity: 0.9;">
-                  Your message has been received
-                </p>
-              </td>
-            </tr>
-            
-            <!-- Body Section -->
-            <tr>
-              <td class="body-bg mobile-padding" style="background-color: #140c1c; padding: 40px 30px;">
-                
-                <!-- Greeting -->
-                <p style="margin: 0 0 20px 0; font-size: 16px; color: #747779; font-family: Arial, sans-serif;">
-                  Hi <strong style="color: #8750f7;">${firstName}</strong>,
-                </p>
-                
-                <p style="margin: 0 0 20px 0; font-size: 16px; color: #747779; font-family: Arial, sans-serif;">
-                  Thank you for taking the time to contact me! I've received your message and truly appreciate your interest. I'll review your inquiry and get back to you within 24-48 hours.
-                </p>
-                
-                <!-- Divider -->
-                <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: 30px 0;">
-                  <tr>
-                    <td style="border-top: 1px solid #8750f7; height: 1px; font-size: 1px; line-height: 1px;">&nbsp;</td>
-                  </tr>
-                </table>
-                
-                <!-- Section Title -->
-                <h2 style="margin: 0 0 25px 0; font-size: 20px; font-weight: bold; color: #8750f7; font-family: Arial, sans-serif;">
-                  📋 Your Submission Details
-                </h2>
-                
-                <!-- Details Card -->
-                <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" class="details-card" style="background-color: #22272c; border-left: 4px solid #8750f7;">
-                  <tr>
-                    <td style="padding: 25px;">
-                      
-                      <!-- Name -->
-                      <p style="margin: 0 0 15px 0; font-size: 15px; color: #747779; font-family: Arial, sans-serif;">
-                        <strong style="color: #8750f7; min-width: 80px; display: inline-block;">Name:</strong>
-                        ${firstName} ${lastName}
-                      </p>
-                      
-                      <!-- Email -->
-                      <p style="margin: 0 0 15px 0; font-size: 15px; color: #747779; font-family: Arial, sans-serif;">
-                        <strong style="color: #8750f7; min-width: 80px; display: inline-block;">Email:</strong>
-                        ${email}
-                      </p>
-                      
-                      <!-- Phone -->
-                      <p style="margin: 0 0 15px 0; font-size: 15px; color: #747779; font-family: Arial, sans-serif;">
-                        <strong style="color: #8750f7; min-width: 80px; display: inline-block;">Phone:</strong>
-                        ${phone}
-                      </p>
-                      
-                      <!-- Message -->
-                      <p style="margin: 0 0 10px 0; font-size: 15px; color: #747779; font-family: Arial, sans-serif;">
-                        <strong style="color: #8750f7;">Message:</strong>
-                      </p>
-                      
-                      <!-- Message Content Box -->
-                      <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" class="message-box" style="background-color: #0f0715; border: 1px solid #2a1454;">
-                        <tr>
-                          <td style="padding: 15px; font-size: 15px; color: #747779; font-style: italic; font-family: Arial, sans-serif;">
-                            ${message}
-                          </td>
-                        </tr>
-                      </table>
-                      
-                    </td>
-                  </tr>
-                </table>
-                
-                <!-- Additional Text -->
-                <p style="margin: 30px 0 35px 0; font-size: 16px; color: #747779; font-family: Arial, sans-serif;">
-                  In the meantime, feel free to explore my portfolio or connect with me on social media. If you have any urgent questions, don't hesitate to reach out directly.
-                </p>
-                
-                <!-- CTA Button -->
-                <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-                  <tr>
-                    <td align="center" style="padding: 0;">
-                      <table role="presentation" cellspacing="0" cellpadding="0" border="0" class="button-bg" style="background-color: #8750f7;">
-                        <tr>
-                          <td style="padding: 15px 30px; text-align: center;">
-                            <a href="mailto:${process.env.MY_EMAIL}" style="display: inline-block; font-family: Arial, sans-serif; font-size: 16px; font-weight: bold; color: #ffffff; text-decoration: none;">
-                              Reply to Rahul
-                            </a>
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                  </tr>
-                </table>
-                
-              </td>
-            </tr>
-            
-            <!-- Footer Section -->
-            <tr>
-              <td class="footer-bg" style="background-color: #050709; padding: 30px 20px; text-align: center; border-top: 1px solid #22272c;">
-                <p style="margin: 0; font-size: 14px; color: #636363; font-family: Arial, sans-serif;">
-                  Rahul Agarwal • Portfolio Contact Form
-                </p>
-              </td>
-            </tr>
-            
-          </table>
-          
-        </td>
-      </tr>
-    </table>
-    
+  <body style="margin:0;padding:24px;background:#f4f4f6;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#111111">
+    <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #e4e4e7">
+      <div style="background:#8750f7;color:#ffffff;padding:20px 24px;font-size:18px;font-weight:bold">New message from your portfolio</div>
+      <div style="padding:20px 24px">
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+          ${row("Name", escapeHtml(name))}
+          ${row("Email", escapeHtml(email))}
+          ${row("Phone", escapeHtml(phone || "-"))}
+        </table>
+        <p style="margin:20px 0 6px;color:#8750f7;font-weight:bold">Message</p>
+        <div style="white-space:pre-wrap;background:#f4f4f6;border-radius:6px;padding:12px 14px">${escapeHtml(message)}</div>
+        <p style="margin:20px 0 0;color:#555555;font-size:13px">Press Reply to answer: it goes to the sender's email address.</p>
+      </div>
+    </div>
   </body>
-</html>
-    `;
+</html>`;
 
-	await transporter.sendMail({
-		from: `Rahul Agarwal <${process.env.MY_EMAIL}>`,
-		to: [email, process.env.MY_EMAIL],
-		subject: "I will connect with you shortly!",
-		text,
-		html,
-	});
+	try {
+		// Only ever to the site owner. The visitor's address is used as Reply-To, never as a recipient,
+		// so the form can't be used to send email to other people.
+		await transporter.sendMail({
+			from: `Portfolio contact form <${process.env.MY_EMAIL}>`,
+			to: process.env.MY_EMAIL,
+			replyTo: { name, address: email },
+			subject: oneLine(`Portfolio message from ${name}`),
+			text,
+			html,
+		});
+	} catch (error) {
+		console.error("Contact form: sending failed", error);
+		return NextResponse.json({ success: false, error: "Could not send the message" }, { status: 500 });
+	}
 
 	return NextResponse.json({ success: true });
 }

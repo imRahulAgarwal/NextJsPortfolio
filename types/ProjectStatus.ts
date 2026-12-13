@@ -1,12 +1,7 @@
 export const projectStatusLabels = {
-	liveMaintaining: "Live and Maintaining",
-	liveDelivered: "Live and Delivered",
-	liveInDevelopment: "Live and In Development",
-	deliveredClosed: "Delivered and Closed",
-	liveOnly: "Live only",
-	maintainingOnly: "Maintaining only",
-	privateConfidential: "Private and Confidential",
-	inDevelopment: "In Development",
+	liveActiveDevelopment: "Live · active development",
+	liveOngoingSupport: "Live · ongoing support",
+	deployedPreLaunch: "Deployed · pre-launch",
 } as const;
 
 export type TProjectStatus = keyof typeof projectStatusLabels;

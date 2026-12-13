@@ -1,71 +1,75 @@
 "use client";
-import React from "react";
+import React, { useRef, useState } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 import styles from "./Contact.module.css";
 import FadeInOnView from "@/components/FadeInOnView/FadeInOnView";
 import Link from "next/link";
-
-// 1️⃣ Define validation schema with Zod
-const ContactSchema = z.object({
-	firstName: z.string().min(2, "First name should be at least 2 characters").nonempty("First name is required"),
-	lastName: z.string().min(2, "Last name should be at least 2 characters").optional().or(z.literal("")),
-	email: z.email("Invalid email address").nonempty("Email is required"),
-	phone: z
-		.string()
-		.regex(/^\+?[0-9\s\-()]{7,}$/, "Invalid phone number")
-		.optional()
-		.or(z.literal("")),
-	message: z.string().min(10, "Message should be at least 10 characters").nonempty("Message is required"),
-});
-
-type ContactFormValues = z.infer<typeof ContactSchema>;
+import SocialLinks from "@/components/SocialLinks/SocialLinks";
+import { CONTACT_EMAIL, ContactFormValues, ContactSchema, HONEYPOT_FIELD } from "@/lib/contact";
 
 export default function Contact() {
+	// Own record of the last send: the form library's isSubmitSuccessful is cleared by reset().
+	const [sendState, setSendState] = useState<"idle" | "sent" | "failed">("idle");
+	// The honeypot field sits outside the form library, so its value is read straight from the input.
+	const honeypotRef = useRef<HTMLInputElement>(null);
 	const {
 		register,
 		handleSubmit,
 		reset,
-		formState: { errors, isSubmitting, isSubmitSuccessful },
+		formState: { errors, isSubmitting },
 	} = useForm<ContactFormValues>({
 		resolver: zodResolver(ContactSchema),
 		defaultValues: { firstName: "", lastName: "", email: "", phone: "", message: "" },
 	});
 
+	// The message goes to Rahul only. If it can't be sent (server or network), the visitor is told
+	// so and given the email address, instead of the form failing silently.
 	const onSubmit: SubmitHandler<ContactFormValues> = async (data) => {
-		const res = await fetch("/api/email", {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(data),
-		});
-		if (res.ok) {
+		setSendState("idle");
+		try {
+			const res = await fetch("/api/email", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ ...data, [HONEYPOT_FIELD]: honeypotRef.current?.value ?? "" }),
+			});
+			if (!res.ok) throw new Error(`Status ${res.status}`);
 			reset();
-		} else {
-			throw new Error(await res.text());
+			setSendState("sent");
+		} catch {
+			setSendState("failed");
 		}
 	};
 
 	return (
-		<section className="py-[120px] bg-black-1 relative" id="contact">
+		<section className="py-16 md:py-[120px] bg-black-1 relative" id="contact">
 			<div className="custom-container">
 				<div className="grid lg:grid-cols-2 gap-10">
 					<FadeInOnView>
-						<div className="bg-accent-2 p-10 rounded-[15px]">
+						<div className="bg-accent-2 p-5 sm:p-10 rounded-[15px]">
 							<div className="section-header !text-left">
-								<FadeInOnView>
-									<h2 className="section-header-title">Let’s work together!</h2>
-								</FadeInOnView>
-								<FadeInOnView>
-									<p>I design and code beautifully simple things and I love what I do.</p>
-								</FadeInOnView>
+									<h2 className="section-header-title">Contact</h2>
+									<p>Open to remote full-time and contract roles. Send a message and I will reply by email.</p>
 							</div>
 
 							<form noValidate onSubmit={handleSubmit(onSubmit)}>
+								{/* Honeypot: moved off-screen (not display:none, which some bots skip), hidden from screen
+								    readers and keyboard focus, so people never fill it in. */}
+								<div aria-hidden="true" className="absolute left-[-10000px] top-auto w-px h-px overflow-hidden">
+									<label htmlFor={HONEYPOT_FIELD}>Website</label>
+									<input
+										id={HONEYPOT_FIELD}
+										name={HONEYPOT_FIELD}
+										type="text"
+										tabIndex={-1}
+										autoComplete="off"
+										defaultValue=""
+										ref={honeypotRef}
+									/>
+								</div>
 								<div className="grid sm:grid-cols-2 gap-3">
 									{/* First Name */}
-									<FadeInOnView>
 										<div className={styles.formGroup}>
 											<label htmlFor="firstName" className="sr-only">
 												First name
@@ -84,10 +88,8 @@ export default function Contact() {
 												</p>
 											)}
 										</div>
-									</FadeInOnView>
 
 									{/* Last Name (optional) */}
-									<FadeInOnView>
 										<div className={styles.formGroup}>
 											<label htmlFor="lastName" className="sr-only">
 												Last name (optional)
@@ -105,10 +107,8 @@ export default function Contact() {
 												</p>
 											)}
 										</div>
-									</FadeInOnView>
 
 									{/* Email */}
-									<FadeInOnView>
 										<div className={styles.formGroup}>
 											<label htmlFor="email" className="sr-only">
 												Email
@@ -127,10 +127,8 @@ export default function Contact() {
 												</p>
 											)}
 										</div>
-									</FadeInOnView>
 
 									{/* Phone */}
-									<FadeInOnView>
 										<div className={styles.formGroup}>
 											<label htmlFor="phone" className="sr-only">
 												Phone (optional)
@@ -149,11 +147,9 @@ export default function Contact() {
 												</p>
 											)}
 										</div>
-									</FadeInOnView>
 
 									{/* Message + Submit */}
 									<div className="sm:col-span-2 flex flex-col gap-3">
-										<FadeInOnView>
 											<div className={styles.formGroup}>
 												<label htmlFor="message" className="sr-only">
 													Message
@@ -172,17 +168,28 @@ export default function Contact() {
 													</p>
 												)}
 											</div>
-										</FadeInOnView>
 
-										<FadeInOnView>
 											<button type="submit" className={styles.formButton} disabled={isSubmitting}>
 												{isSubmitting
 													? "Sending..."
-													: isSubmitSuccessful
+													: sendState === "sent"
 													? "Sent!"
 													: "Send Message"}
 											</button>
-										</FadeInOnView>
+											{sendState === "failed" && (
+												<p role="alert" className="text-red-400">
+													Sorry, that didn&apos;t send. Please email me at{" "}
+													<a href={`mailto:${CONTACT_EMAIL}`} className="underline text-white hover:text-primary">
+														{CONTACT_EMAIL}
+													</a>
+													.
+												</p>
+											)}
+											{sendState === "sent" && (
+												<p role="status" className="text-green-400">
+													Thanks, your message has been sent. I&apos;ll reply by email.
+												</p>
+											)}
 									</div>
 								</div>
 							</form>
@@ -190,8 +197,8 @@ export default function Contact() {
 					</FadeInOnView>
 
 					{/* Contact Info */}
-					<FadeInOnView className="flex flex-col justify-center">
-						<div className="flex flex-col justify-center">
+					<FadeInOnView className="flex flex-col lg:pt-10">
+						<div className="flex flex-col">
 							<ul className={styles.contactInfoList}>
 								<li className={styles.contactInfoListItem}>
 									<div className={styles.contactInfoListIconBox}>
@@ -210,8 +217,8 @@ export default function Contact() {
 									</div>
 									<div>
 										<p className={styles.textBoxP}>Email</p>
-										<Link className={styles.textBoxLink} href="mailto:imagarwal05@mail.com">
-											imagarwal05@mail.com
+										<Link className={styles.textBoxLink} href="mailto:imagarwal05@gmail.com">
+											imagarwal05@gmail.com
 										</Link>
 									</div>
 								</li>
@@ -220,11 +227,17 @@ export default function Contact() {
 										<MapPinIcon />
 									</div>
 									<div>
-										<p className={styles.textBoxP}>Address</p>
-										<span className={styles.textBoxLink}>Ahmedabad, Gujarat</span>
+										<p className={styles.textBoxP}>Location</p>
+										<span className={styles.textBoxLink}>Ahmedabad, India · Remote</span>
 									</div>
 								</li>
 							</ul>
+							<div className="mt-10">
+								<p className={styles.textBoxP}>Find me on</p>
+								<div className="mt-3">
+									<SocialLinks />
+								</div>
+							</div>
 						</div>
 					</FadeInOnView>
 				</div>

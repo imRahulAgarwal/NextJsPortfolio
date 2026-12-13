@@ -1,57 +1,51 @@
 import FadeInOnView from "@/components/FadeInOnView/FadeInOnView";
 import { AwardIcon } from "lucide-react";
-import React from "react";
+import Timeline from "@/components/Timeline/Timeline";
 
 const experienceArray = [
 	{
-		year: "Jan 2026 - May 2026",
-		role: "Full Stack Engineer",
-		company: "Eshkon - Remote",
+		period: "Aug 2023 – Present",
+		title: "Freelance Full Stack Engineer",
+		subtitle: "Self-employed · Remote",
+		summary:
+			"Sole full-stack engineer on every project, from first release to live production and ongoing support.",
 	},
 	{
-		year: "Aug 2025 - Nov 2025",
-		role: "Full Stack Web Developer - Intern",
-		company: "SurveyNex - Remote",
+		period: "Jan 2026 – Apr 2026",
+		title: "Full Stack Engineer",
+		subtitle: "Eshkon · Remote (Contract)",
+		summary:
+			"Next.js and TypeScript front ends for a conversational AI assistant; OpenAI and Anthropic Claude through the Vercel AI SDK.",
 	},
 	{
-		year: "April 2025 - August 2025",
-		role: "Software Developer - Intern",
-		company: "ByteUprise - Remote",
+		period: "Aug 2025 – Nov 2025",
+		title: "Development Intern (Part-time)",
+		subtitle: "SurveyNex · Remote",
+		summary: "Responsive UI layouts with Next.js and Tailwind CSS.",
 	},
 	{
-		year: "Present",
-		role: "Full Stack Developer - Freelance",
-		company: "",
+		period: "Apr 2025 – Aug 2025",
+		title: "Full Stack Developer Intern",
+		subtitle: "ByteUprise · Remote",
+		summary: "Led the frontend team for a merchant panel, contributing to 5+ production features.",
 	},
 ];
 
 const Experience = () => {
 	return (
 		<>
-			<div className="!items-start !mb-5 section-header">
+			<div className="!items-start !text-left !mx-0 !max-w-none !mb-8 section-header">
 				<div className="flex flex-wrap items-center gap-4">
 					<FadeInOnView>
 						<h2 className="section-header-title items-center">
 							<AwardIcon stroke="#8750f7" size={45} />
-							My Experience
+							Experience
 						</h2>
 					</FadeInOnView>
 				</div>
 			</div>
 
-			<div className="flex flex-col gap-y-6">
-				{experienceArray.map((exp, index) => (
-					<FadeInOnView key={index}>
-						<div className="group flex flex-col gap-y-2 p-5 bg-accent-2 rounded-2xl hover:bg-gradient-to-br hover:from-0% hover:from-secondary hover:to-100% hover:to-primary transition-colors duration-300 ease-in-out">
-							<div className="group-hover:text-white font-extrabold text-xl text-primary transition-colors duration-300 ease-in-out">
-								{exp.year}
-							</div>
-							<h3 className="text-2xl">{exp.role}</h3>
-							<div>{exp.company}</div>
-						</div>
-					</FadeInOnView>
-				))}
-			</div>
+			<Timeline items={experienceArray} />
 		</>
 	);
 };

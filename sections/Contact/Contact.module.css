@@ -41,7 +41,7 @@
 }
 
 .contactInfoListItem {
-	@apply mb-10 flex flex-wrap items-center gap-4;
+	@apply mb-6 sm:mb-10 flex items-center gap-4;
 }
 
 .contactInfoListItem:last-child {
@@ -49,7 +49,7 @@
 }
 
 .contactInfoListIconBox {
-	@apply w-[50px] h-[50px] rounded-[50%] flex justify-center items-center text-center text-xl leading-[60px] bg-gradient-to-bl from-0% from-secondary to-100% to-primary;
+	@apply shrink-0 w-[44px] h-[44px] sm:w-[50px] sm:h-[50px] rounded-[50%] flex justify-center items-center text-center text-xl leading-[60px] bg-gradient-to-bl from-0% from-secondary to-100% to-primary;
 }
 
 .textBoxP {
@@ -57,5 +57,5 @@
 }
 
 .textBoxLink {
-	@apply text-xl font-medium text-white no-underline transition-all duration-[400] delay-[0] ease-in-out hover:text-primary;
+	@apply text-base sm:text-xl break-all sm:break-normal font-medium text-white no-underline transition-all duration-[400] delay-[0] ease-in-out hover:text-primary;
 }
