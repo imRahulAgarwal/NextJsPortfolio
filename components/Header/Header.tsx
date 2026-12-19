@@ -18,6 +18,7 @@ const navLinks: CustomNavLink[] = [
 	{ label: "Projects", href: "/#projects" },
 	{ label: "Experience", href: "/#experience" },
 	{ label: "Skills", href: "/#skills" },
+	{ label: "Writing", href: "/#writing" },
 ];
 
 const Header = () => {

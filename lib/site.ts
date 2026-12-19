@@ -12,5 +12,6 @@ export const SITE_DESCRIPTION =
 export const LINKEDIN_URL = "https://www.linkedin.com/in/rahul-agarwal12";
 export const GITHUB_URL = "https://github.com/imRahulAgarwal";
 export const X_URL = "https://x.com/imRahul_agarwal";
+export const BLOG_URL = "https://blog.rahulcoder.in";
 
-export const SAME_AS = [LINKEDIN_URL, GITHUB_URL, X_URL];
+export const SAME_AS = [LINKEDIN_URL, GITHUB_URL, X_URL, BLOG_URL];

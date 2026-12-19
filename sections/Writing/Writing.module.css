@@ -1,0 +1,13 @@
+@reference "../../app/globals.css";
+
+.posts {
+	@apply grid grid-cols-1 md:grid-cols-3 gap-4;
+}
+
+.post {
+	@apply flex flex-col h-full p-4 sm:p-5 rounded-xl bg-accent-2 border border-grey-2 transition-colors duration-300 hover:border-primary;
+}
+
+.allPosts {
+	@apply inline-flex items-center gap-1 mt-8 text-white font-semibold hover:text-primary transition-colors;
+}

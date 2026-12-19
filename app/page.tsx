@@ -3,6 +3,7 @@ import Hero from "@/sections/Hero/Hero";
 import Portfolio from "@/sections/Portfolio/Portfolio";
 import Career from "@/sections/Career/Career";
 import Skills from "@/sections/Skills/Skills";
+import Writing from "@/sections/Writing/Writing";
 import Contact from "@/sections/Contact/Contact";
 import StructuredData from "@/components/StructuredData/StructuredData";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/site";
@@ -36,6 +37,7 @@ export default function Home() {
 			<Portfolio />
 			<Career />
 			<Skills />
+			<Writing />
 			<Contact />
 		</>
 	);
