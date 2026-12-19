@@ -7,7 +7,7 @@ export const SITE_NAME = "Rahul Agarwal";
 export const SITE_TITLE = "Rahul Agarwal | Full Stack Engineer · Node.js, React, Next.js";
 
 export const SITE_DESCRIPTION =
-	"Full Stack Engineer in Ahmedabad, India. Sole engineer on three live multi-tenant B2B platforms built with Node.js, Express, MongoDB and AWS. Open to remote roles.";
+	"Full Stack Engineer in Ahmedabad, India. Sole engineer on three live multi-tenant B2B platforms (Node.js, Express, MongoDB, AWS). Open to remote roles.";
 
 export const LINKEDIN_URL = "https://www.linkedin.com/in/rahul-agarwal12";
 export const GITHUB_URL = "https://github.com/imRahulAgarwal";

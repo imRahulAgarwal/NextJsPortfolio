@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Image from "next/image";
 import styles from "./Hero.module.css";
 
@@ -25,9 +24,10 @@ const Hero = () => {
 						</p>
 						<div className="flex flex-col gap-4 mt-2">
 							<div className="flex flex-wrap gap-3">
-								<Link href="/resume" download="Rahul_Agarwal_Resume.pdf" className={styles.downloadResumeButton}>
+								{/* Plain <a>: /resume is a PDF, and next/link would prefetch it as a page (S3 answers 403). */}
+								<a href="/resume" download="Rahul_Agarwal_Resume.pdf" className={styles.downloadResumeButton}>
 									Download Resume
-								</Link>
+								</a>
 							</div>
 							<p className="text-xs">Open to remote full-time &amp; contract roles</p>
 						</div>
